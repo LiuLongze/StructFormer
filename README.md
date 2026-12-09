@@ -33,23 +33,21 @@ CUDA_VISIBLE_DEVICES=0 python run.py --problem cvrp --graph_size 100 \
 
 ## Testing
 
-All commands use D2A=5 (`--val_m 5`) and 10,000 search steps.
+All commands load the entire test set in one batch and run 10,000 search steps with D2A=5 (`--val_m 5`). At each search step, the model processes the full augmented batch in one forward pass.
 
 ### TSP100 and CVRP100
-
-Each command evaluates all 10,000 instances in batches of 1,000 to limit GPU memory use.
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python run.py --eval_only --no_saving --no_tb \
   --problem tsp --graph_size 100 --load_path pre-trained/TSP-100.pt \
-  --val_dataset datasets/tsp_100.pkl --val_size 10000 --val_batch_size 1000 \
-  --val_m 5 --T_max 10000 --eval_actor_chunk 1000 \
+  --val_dataset datasets/tsp_100.pkl --val_size 10000 --val_batch_size 10000 \
+  --val_m 5 --T_max 10000 \
   --results_file outputs/evaluations/tsp100-d2a5-t10000/validation.txt
 
 CUDA_VISIBLE_DEVICES=0 python run.py --eval_only --no_saving --no_tb \
   --problem cvrp --graph_size 100 --dummy_rate 0.2 --load_path pre-trained/CVRP-100.pt \
-  --val_dataset datasets/cvrp_100.pkl --val_size 10000 --val_batch_size 1000 \
-  --val_m 5 --T_max 10000 --eval_actor_chunk 1000 \
+  --val_dataset datasets/cvrp_100.pkl --val_size 10000 --val_batch_size 10000 \
+  --val_m 5 --T_max 10000 \
   --results_file outputs/evaluations/cvrp100-d2a5-t10000/validation.txt
 ```
 
@@ -61,13 +59,13 @@ The 100-node checkpoints are evaluated on the full uniform datasets. Each trajec
 CUDA_VISIBLE_DEVICES=0 python run.py --eval_only --no_saving --no_tb \
   --problem tsp --graph_size 1000 --load_path pre-trained/TSP-100.pt \
   --val_dataset datasets/tsp_1000.pkl --val_size 128 --val_batch_size 128 \
-  --val_m 5 --T_max 10000 --init_val_met greedy --improve_only --eval_actor_chunk 64 \
+  --val_m 5 --T_max 10000 --init_val_met greedy --improve_only \
   --results_file outputs/evaluations/tsp1000-d2a5-t10000/validation.txt
 
 CUDA_VISIBLE_DEVICES=0 python run.py --eval_only --no_saving --no_tb \
   --problem cvrp --graph_size 1000 --dummy_rate 0.2 --load_path pre-trained/CVRP-100.pt \
   --val_dataset datasets/cvrp1000.pkl --val_size 16 --val_batch_size 16 \
-  --val_m 5 --T_max 10000 --init_val_met greedy --improve_only --eval_actor_chunk 32 \
+  --val_m 5 --T_max 10000 --init_val_met greedy --improve_only \
   --results_file outputs/evaluations/cvrp1000-d2a5-t10000/validation.txt
 ```
 
